@@ -1,0 +1,73 @@
+/* Windows 11 / Fluent. The chat panel and the setup panel are their own windows: the panel gets DWM Acrylic and the
+   setup panel Mica (set from Rust), each with DWM's 8px rounded corners and shadow, so the page only adds the Fluent
+   tint and fills. Tokens follow WinUI 3's theme resources: Segoe UI Variable, ControlCornerRadius 4px,
+   OverlayCornerRadius 8px, Subtle/Card/Accent fills, the system accent. */
+html.os-windows {
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Selawik, system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --fs-input: 14px; --fs-bubble: 14px; --lh-bubble: 20px; --fs-small: 12px; --lh-small: 16px;
+  --fs-title: 18px; --fw-title: 600; --fs-row: 14px; --fw-row: 400; --fs-detail: 12px;
+  --fs-btn: 14px; --fw-btn: 400; --btn-h: 32px; --btn-px: 12px;
+  --r-panel: 8px; --r-bubble: 8px; --r-image: 8px; --r-thumb: 4px; --r-chip: 4px; --r-send: 4px; --r-btn: 4px;
+  --r-hint: 8px; --r-sizepill: 4px; --r-kbd: 4px; --r-handle: 50%; --r-setup: 8px;
+  --chip-icon: 16px; --send-icon: 14px;
+  --panel-margin: 0px; --setup-margin: 0px;
+  --scrollbar-w: 8px; --scrollbar-pad: 2px;
+  --send-idle-a: .16; --accent-soft-a: .2;
+  --sw-w: 40px; --sw-h: 20px; --sw-knob: 12px; --sw-pad: 4px; --sw-knob-shadow: none;
+  --osd-bg: rgba(32, 32, 32, .92);
+  --panel-in: fluent-in .25s cubic-bezier(0, 0, 0, 1);
+}
+html.os-windows.dark {
+  --text: #fff; --text-2: rgba(255, 255, 255, .786); --placeholder: rgba(255, 255, 255, .544);
+  --panel-bg: rgba(32, 32, 32, .3);          /* over DWM acrylic (AcrylicBackgroundFillColorDefault dark) */
+  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --hairline: rgba(255, 255, 255, .0837); --separator: rgba(255, 255, 255, .0837);
+  --bot-bubble: rgba(255, 255, 255, .0605); --bot-stroke: inset 0 0 0 1px rgba(0, 0, 0, .1);
+  --user-stroke: inset 0 0 0 1px rgba(255, 255, 255, .08); --code-bg: rgba(255, 255, 255, .0837);
+  --chip-fg: rgba(255, 255, 255, .786); --chip-hover-bg: rgba(255, 255, 255, .0605); --chip-hover-fg: #fff;
+  --chip-press-bg: rgba(255, 255, 255, .0419);
+  --send-stroke: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(0, 0, 0, .14);
+  --badge-bg: #5d5d5d; --badge-ring: #2c2c2c;
+  --scrollbar: rgba(255, 255, 255, .544);
+  --orb-bg: rgba(44, 44, 44, .96); --orb-solid: #2c2c2c;
+  --orb-shadow: 0 0 0 1px rgba(255, 255, 255, .0837), 0 8px 16px rgba(0, 0, 0, .26), 0 0 2px rgba(0, 0, 0, .22);
+  --orb-shadow-lift: 0 0 0 1px rgba(255, 255, 255, .0837), 0 12px 22px rgba(0, 0, 0, .32), 0 0 3px rgba(0, 0, 0, .24);
+  --setup-bg: rgba(32, 32, 32, .25);         /* over Mica */
+  --setup-shadow: none;
+  --btn-bg: rgba(255, 255, 255, .0605); --btn-hover: rgba(255, 255, 255, .0837); --btn-fg: #fff;
+  --btn-stroke: inset 0 0 0 1px rgba(255, 255, 255, .0698), inset 0 1px 0 rgba(255, 255, 255, .0465);
+  --btn-accent-stroke: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(0, 0, 0, .14);
+  --sw-off: rgba(0, 0, 0, .1); --sw-off-stroke: inset 0 0 0 1px rgba(255, 255, 255, .544);
+  --sw-knob-off: rgba(255, 255, 255, .786); --sw-knob-on: #000;
+}
+html.os-windows.light {
+  --text: rgba(0, 0, 0, .896); --text-2: rgba(0, 0, 0, .606); --placeholder: rgba(0, 0, 0, .446);
+  --panel-bg: rgba(252, 252, 252, .3);       /* over DWM acrylic (light) */
+  --panel-shadow: none;
+  --hairline: rgba(0, 0, 0, .0578); --separator: rgba(0, 0, 0, .0803);
+  --bot-bubble: rgba(255, 255, 255, .7); --bot-stroke: inset 0 0 0 1px rgba(0, 0, 0, .0578);
+  --user-stroke: inset 0 0 0 1px rgba(255, 255, 255, .08); --code-bg: rgba(0, 0, 0, .0578);
+  --chip-fg: rgba(0, 0, 0, .606); --chip-hover-bg: rgba(0, 0, 0, .0373); --chip-hover-fg: rgba(0, 0, 0, .896);
+  --chip-press-bg: rgba(0, 0, 0, .0241);
+  --send-stroke: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(0, 0, 0, .4);
+  --badge-bg: #5c5c5c; --badge-ring: #fff;
+  --scrollbar: rgba(0, 0, 0, .446);
+  --orb-bg: rgba(252, 252, 252, .96); --orb-solid: #fcfcfc;
+  --orb-shadow: 0 0 0 1px rgba(0, 0, 0, .0578), 0 8px 16px rgba(0, 0, 0, .14), 0 0 2px rgba(0, 0, 0, .12);
+  --orb-shadow-lift: 0 0 0 1px rgba(0, 0, 0, .0578), 0 12px 22px rgba(0, 0, 0, .18), 0 0 3px rgba(0, 0, 0, .14);
+  --setup-bg: rgba(243, 243, 243, .25);
+  --setup-shadow: none;
+  --btn-bg: rgba(255, 255, 255, .7); --btn-hover: rgba(249, 249, 249, .5); --btn-fg: rgba(0, 0, 0, .896);
+  --btn-stroke: inset 0 0 0 1px rgba(0, 0, 0, .0578), inset 0 -1px 0 rgba(0, 0, 0, .1622);
+  --btn-accent-stroke: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(0, 0, 0, .4);
+  --sw-off: rgba(0, 0, 0, .0241); --sw-off-stroke: inset 0 0 0 1px rgba(0, 0, 0, .446);
+  --sw-knob-off: rgba(0, 0, 0, .606); --sw-knob-on: #fff;
+}
+/* Fluent flyout entrance: a short slide in from the orb's side with a fade */
+@keyframes fluent-in { from { opacity: 0; transform: translateX(var(--in-x, 12px)); } }
+html.os-windows .card[data-side="right"] { --in-x: -12px; }
+html.os-windows .switch:hover i { width: 14px; height: 14px; }
+html.os-windows .switch:hover:not(.on) i { left: 3px; }
+html.os-windows .switch.on:hover i { left: calc(100% - 17px); }
+html.os-windows .sel-box { box-shadow: 0 0 0 2px var(--accent), 0 0 4px 2px rgba(0, 0, 0, .4), 0 0 0 99999px rgba(0, 0, 0, .36); }
