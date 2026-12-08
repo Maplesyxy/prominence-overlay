@@ -1,0 +1,56 @@
+/* Browser-preview only: a desktop behind the floating pieces, the preview fonts (Selawik is Microsoft's open
+   stand-in for Segoe UI; Adwaita Sans/Mono are GNOME's), and what the window manager adds in the real app (DWM
+   acrylic/Mica, rounded corners and shadow on Windows). Fetch the fonts with tools/preview/fonts.sh. */
+@font-face { font-family: Selawik; src: url(fonts/selawk.ttf); font-weight: 400; }
+@font-face { font-family: Selawik; src: url(fonts/selawksb.ttf); font-weight: 500 600; }
+@font-face { font-family: Selawik; src: url(fonts/selawkb.ttf); font-weight: 700 900; }
+@font-face { font-family: "Adwaita Sans"; src: url(fonts/AdwaitaSans-Regular.ttf); font-weight: 100 900; }
+@font-face { font-family: "Adwaita Mono"; src: url(fonts/AdwaitaMono-Regular.ttf); }
+@font-face { font-family: "Cascadia Mono"; src: url(fonts/CascadiaMono-Regular.ttf); }
+
+html.scene, html.scene body { width: 520px; height: 560px; padding: 0; }
+html.scene body { position: relative; overflow: hidden; }
+.desk { position: absolute; inset: 0; background: var(--wall); }
+html.os-windows.light { --wall: radial-gradient(ellipse 70% 55% at 62% 58%, #4f8fe8 0, #7fb0f2 30%, transparent 62%),
+  radial-gradient(ellipse 50% 40% at 30% 20%, #e8f0fd 0, transparent 70%), linear-gradient(160deg, #dfe9f8, #a9c6ef); }
+html.os-windows.dark { --wall: radial-gradient(ellipse 70% 55% at 62% 58%, #1f5fd1 0, #163e8c 32%, transparent 64%),
+  radial-gradient(ellipse 50% 40% at 30% 20%, #18243f 0, transparent 70%), linear-gradient(160deg, #0d1426, #071022); }
+html.os-linux.light { --wall: radial-gradient(circle at 78% 72%, #62a0ea 0, #3584e4 18%, transparent 42%),
+  radial-gradient(circle at 18% 88%, #99c1f1 0, transparent 36%), linear-gradient(170deg, #f6f5f4, #deddda); }
+html.os-linux.dark { --wall: radial-gradient(circle at 78% 72%, #1c71d8 0, #1a5fb4 18%, transparent 42%),
+  radial-gradient(circle at 18% 88%, #26355a 0, transparent 36%), linear-gradient(170deg, #241f31, #1b1b1f); }
+.doc { position: absolute; left: 24px; top: 40px; width: 300px; height: 450px; border-radius: 12px; padding: 30px 22px;
+  background: var(--doc-bg); color: var(--doc-ink); box-shadow: 0 0 20px rgba(0, 0, 0, .3); font-family: var(--font); }
+html.light .doc { --doc-bg: #fff; --doc-ink: #262626; }
+html.dark .doc { --doc-bg: #212121; --doc-ink: #d9d9d9; }
+.doc h1 { margin: 0 0 18px; font-size: 20px; font-weight: 700; }
+.doc p { margin: 0; font-size: 13px; line-height: 16px; opacity: .8; }
+.doc .block { position: absolute; left: 22px; right: 22px; bottom: 22px; height: 86px; border-radius: 8px; background: rgba(255, 149, 0, .85); }
+
+.orb-host { position: absolute; left: 400px; top: 440px; width: 72px; height: 72px; display: grid; place-items: center; }
+.panel-host .card { position: absolute; left: 64px; top: 0; }
+.setup-host .setup { position: absolute; left: 96px; top: 60px; }
+.selector-host { position: absolute; inset: 0; }
+html.scene .shot { display: none; }
+html.scene.view-selector body { background: transparent; }
+html.scene .sel-hint { top: 24px; }
+
+/* what DWM gives the real windows on Windows 11: acrylic (panel) / Mica (setup), 8px corners, the window shadow */
+html.os-windows .panel-host .card, html.os-windows .setup-host .setup {
+  -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); }
+html.os-windows.dark .panel-host .card { background: rgba(44, 44, 44, .82);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .05), 0 32px 64px rgba(0, 0, 0, .37), 0 2px 21px rgba(0, 0, 0, .37); }
+html.os-windows.light .panel-host .card { background: rgba(252, 252, 252, .8);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 32px 64px rgba(0, 0, 0, .19), 0 2px 21px rgba(0, 0, 0, .15); }
+html.os-windows.dark .setup-host .setup { background: rgba(32, 32, 32, .94);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), 0 32px 64px rgba(0, 0, 0, .37), 0 2px 21px rgba(0, 0, 0, .37); }
+html.os-windows.light .setup-host .setup { background: rgba(243, 243, 243, .94);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 32px 64px rgba(0, 0, 0, .19), 0 2px 21px rgba(0, 0, 0, .15); }
+
+/* stills: no entrance animations; the working orb caught at its glow's peak, the dots mid-breath */
+html.scene .row, html.scene .card, html.scene .setup, html.scene .orb, html.scene .send { animation: none !important; }
+html.scene .orb.working .orb-halo { animation: none; opacity: .75; }
+html.scene .orb.working .orb-ring { animation: none; border-width: 2px; inset: 2.25px; }
+html.scene .orb.working .orb-pulse { animation: none; }
+html.scene .dots i { animation: none; }
+html.scene .dots i:nth-child(1) { opacity: .65; } html.scene .dots i:nth-child(2) { opacity: .45; }

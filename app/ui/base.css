@@ -1,0 +1,217 @@
+/* Structure, sizes and motion shared by both themes: a copy of the macOS app's layout (../macos/Sources:
+   Theme.swift, IconPanel.swift, ChatPanel.swift, RegionSelector.swift, Setup.swift). Colors, type, radii and control
+   styling come from theme-win11.css / theme-adwaita.css through the variables used here. */
+:root {
+  --accent: #3584e4; --accent-rgb: 53,132,228; --accent-text: #3584e4; --on-accent: #fff;
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  color-scheme: light dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font-family: var(--font); color: var(--text); -webkit-font-smoothing: antialiased; user-select: none;
+  -webkit-user-select: none; cursor: default; }
+html:not(.booted) body { visibility: hidden; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: default; outline: 0; }
+svg { display: block; flex: none; overflow: visible; }
+.hidden { display: none !important; }
+
+/* ------------------------------------------------------------------ orb (IconPanel.swift)
+   a 48px circle; the avatar sits 4.5px inside it in a 1.5px accent ring (half a px of glass between them); the status
+   dot (12px, 2px glass-colored border) sits on the edge at 45° lower right. */
+.orb { position: relative; width: 48px; height: 48px; flex: none; transition: transform .18s var(--ease); }
+.orb-glass { position: absolute; inset: 0; border-radius: 50%; background: var(--orb-bg); box-shadow: var(--orb-shadow);
+  transition: box-shadow .18s var(--ease); }
+.orb-av { position: absolute; left: 4.5px; top: 4.5px; width: 39px; height: 39px; border-radius: 50%; object-fit: cover;
+  background: #1f1f1f; display: block; pointer-events: none; }
+.orb-ring { position: absolute; inset: 2.5px; border-radius: 50%; border: 1.5px solid var(--accent); pointer-events: none; }
+.orb-halo { position: absolute; inset: 0; border-radius: 50%; opacity: 0; box-shadow: 0 0 18px 3px var(--accent); }
+.orb-dot, .orb-pulse { position: absolute; left: 34.5px; top: 34.5px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); opacity: 0; pointer-events: none; }
+.orb-dot { border: 2px solid var(--orb-solid); transform: scale(.2); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), opacity .18s; }
+.orb.working .orb-dot, .orb.unread .orb-dot { opacity: 1; transform: none; }
+.orb.working .orb-pulse { animation: pulse 1.5s ease-out infinite; }
+.orb.working .orb-halo { animation: breathe 1.3s ease-in-out infinite alternate; }
+.orb.working .orb-ring { animation: ringw 1.3s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: .75; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
+@keyframes breathe { from { opacity: .2; } to { opacity: .9; } }
+@keyframes ringw { from { border-width: 1.5px; inset: 2.5px; } to { border-width: 2.25px; inset: 2.125px; } }
+/* hover: a hint of lift; press: a slight dip; drag: lifted (pure scale about the center, eased, no overshoot) */
+.orb:hover, .orb.hover { transform: scale(1.025); }
+.orb:hover .orb-glass, .orb.hover .orb-glass { box-shadow: var(--orb-shadow-lift); }
+.orb.press { transform: scale(.97); transition-duration: .1s; }
+.orb.dragging { transform: scale(1.035); }
+.orb.dragging .orb-glass { box-shadow: var(--orb-shadow-lift); }
+.orb.appear { animation: appear .55s cubic-bezier(.3, 1.5, .45, 1); }
+@keyframes appear { from { transform: scale(.4); opacity: 0; } 30% { opacity: 1; } }
+.view-orb body { display: grid; place-items: center; }
+
+/* ------------------------------------------------------------------ chat panel (ChatPanel.swift)
+   340 wide: the bubbles (10px padding, 6px apart, at most 360 tall, top edge fades when it scrolls), a 1px separator,
+   then the 48px input row: [thumbnails] [text] [region] [tools] [send], 18px in on the left, 12 on the right. */
+.view-panel body { padding: var(--panel-margin); }
+.card { position: relative; width: 340px; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--r-panel); background: var(--panel-bg); box-shadow: var(--panel-shadow); color: var(--text); }
+.card.opening { animation: var(--panel-in); }
+.scroll { max-height: 360px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.card.empty .scroll, .card.empty .sep { display: none; }
+.scroll.fade { -webkit-mask-image: linear-gradient(transparent, #000 34px); mask-image: linear-gradient(transparent, #000 34px); }
+.scroll::-webkit-scrollbar { width: var(--scrollbar-w); }
+.scroll::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 9px; border: var(--scrollbar-pad) solid transparent; background-clip: content-box; }
+.scroll::-webkit-scrollbar-track { background: transparent; }
+.bubbles { padding: 10px; display: flex; flex-direction: column; }
+.bubbles > .row + .row { margin-top: 6px; }
+.bubbles > .row.tight + .row { margin-top: 3px; }
+.sep { height: 1px; flex: none; background: var(--separator); }
+.inputrow { height: 48px; flex: none; display: flex; align-items: center; padding: 0 12px 0 18px; gap: 2px; }
+.attach { display: flex; gap: 4px; margin-right: 8px; flex: none; }
+.attach:empty { display: none; }
+.field { flex: 1; min-width: 0; height: 30px; border: 0; outline: 0; background: transparent; padding: 0; margin: 0 6px 0 0;
+  font: inherit; font-size: var(--fs-input); color: var(--text); caret-color: var(--accent); text-overflow: ellipsis; }
+.field::placeholder { color: var(--placeholder); opacity: 1; }
+.field::selection, .bubble ::selection { background: rgba(var(--accent-rgb), .30); }
+.user .bubble ::selection { background: rgba(255, 255, 255, .25); }
+.chip { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: var(--r-chip);
+  color: var(--chip-fg); transition: background-color .12s, color .12s; }
+.chip svg { width: var(--chip-icon); height: var(--chip-icon); }
+.chip:hover, .chip.hover { background: var(--chip-hover-bg); color: var(--chip-hover-fg); }
+.chip:active { background: var(--chip-press-bg); color: var(--chip-hover-fg); }
+.chip[data-act="tools"] { margin-right: 6px; }
+.send { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: var(--r-send);
+  background: rgba(var(--accent-rgb), var(--send-idle-a)); color: rgba(var(--accent-text-rgb), .75);
+  transition: background-color .18s, color .18s; }
+.send svg { width: var(--send-icon); height: var(--send-icon); }
+.can-send .send { background: var(--accent); color: var(--on-accent); box-shadow: var(--send-stroke); }
+.can-send .send.pop { animation: pop .32s cubic-bezier(.3, 1.6, .5, 1); }
+.can-send .send:active { opacity: .75; }
+@keyframes pop { from { transform: scale(.8); } }
+
+/* a captured image waiting to be sent: 40x28 thumbnail with a remove badge on its corner, in a 46x36 slot */
+.thumb { position: relative; width: 46px; height: 36px; flex: none; }
+.thumb img { position: absolute; left: 0; top: 4px; width: 40px; height: 28px; object-fit: cover; border-radius: var(--r-thumb);
+  box-shadow: 0 0 0 .5px var(--hairline); background: var(--bot-bubble); }
+.thumb .badge { position: absolute; left: 32px; top: -1px; width: 14px; height: 14px; border-radius: 50%; display: grid;
+  place-items: center; background: var(--badge-bg); color: #fff; box-shadow: 0 0 0 1.5px var(--badge-ring); }
+.thumb .badge svg { width: 7px; height: 7px; }
+
+/* bubbles: 270 max, 7/12/8/12 padding; user = accent, bot = a faint fill; images are their own rows */
+.row { display: flex; align-items: flex-start; animation: fade-in .22s ease-out; }
+.row.user { justify-content: flex-end; }
+@keyframes fade-in { from { opacity: 0; } }
+.bubble { max-width: 270px; padding: 7px 12px 8px; border-radius: var(--r-bubble); font-size: var(--fs-bubble);
+  line-height: var(--lh-bubble); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; cursor: text; }
+.bot .bubble { background: var(--bot-bubble); box-shadow: var(--bot-stroke); color: var(--text); }
+.user .bubble { background: var(--accent); color: var(--on-accent); box-shadow: var(--user-stroke); }
+.pic { display: block; border-radius: var(--r-image); object-fit: cover; box-shadow: 0 0 0 .5px var(--hairline);
+  background: var(--bot-bubble); }
+.pic.link { cursor: pointer; }
+/* thinking: three breathing dots in a bot bubble, the working label beside it */
+.typing { align-items: center; gap: 8px; }
+.typing .bubble { padding: 10px 12px; cursor: default; display: flex; }
+.dots { display: flex; gap: 3px; height: 10px; align-items: flex-end; }
+.dots i { width: 6px; height: 6px; margin-bottom: 2px; border-radius: 50%; background: var(--accent-text); opacity: .3;
+  animation: dot 1.2s infinite; }
+.dots i:nth-child(2) { animation-delay: .16s; } .dots i:nth-child(3) { animation-delay: .32s; }
+@keyframes dot { 0% { opacity: .3; transform: none; } 25% { opacity: 1; transform: translateY(-2px); } 50%, 100% { opacity: .3; transform: none; } }
+.wlabel { font-size: var(--fs-small); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* notes (errors, hints): a small icon and secondary text, no bubble */
+.note { gap: 5px; padding: 2px 4px; color: var(--text-2); font-size: var(--fs-small); line-height: var(--lh-small); max-width: 300px; }
+.note svg { width: 11px; height: 11px; margin-top: calc((var(--lh-small) - 11px) / 2); }
+.note .md { user-select: text; -webkit-user-select: text; }
+
+/* markdown inside bubbles (Discord flavour) */
+.md p { margin: 0; }
+.md p.gap { height: 6px; }
+.md p.sub { font-size: calc(var(--fs-bubble) - 2px); color: var(--text-2); }
+.user .md p.sub { color: inherit; opacity: .7; }
+.md p.h { font-weight: 600; font-size: calc(var(--fs-bubble) + 1px); }
+.md ul, .md ol { margin: 0; padding: 0; list-style: none; }
+.md li { position: relative; padding-left: 14px; }
+.md ul li::before { content: "•"; position: absolute; left: 0; }
+.md ol { counter-reset: n; }
+.md ol li { padding-left: 18px; counter-increment: n; }
+.md ol li::before { content: counter(n) "."; position: absolute; left: 0; }
+.md blockquote { margin: 0; padding-left: 8px; color: var(--text-2); }
+.user .md blockquote { color: inherit; opacity: .75; }
+.md code { font-family: var(--mono); font-size: calc(var(--fs-bubble) - 1.5px); background: var(--code-bg); padding: 0 2px; border-radius: 3px; }
+.user .md code { background: rgba(0, 0, 0, .14); }
+.md pre { margin: 0; padding: 2px 4px; background: var(--code-bg); border-radius: 4px; white-space: pre-wrap;
+  line-height: 1.3; }
+.md pre code { background: none; padding: 0; }
+.md a { color: var(--accent-text); text-decoration: none; cursor: pointer; }
+.user .md a { color: inherit; }
+.md a:hover { text-decoration: underline; }
+.spoiler { background: var(--text-2); color: transparent; border-radius: 3px; cursor: pointer; }
+.spoiler.shown { background: var(--code-bg); color: inherit; }
+
+/* ------------------------------------------------------------------ region selector (RegionSelector.swift)
+   the frozen screen dimmed by 36%; the selection clear, with a 1.5px accent edge on a soft dark halo, eight handles
+   and a "W × H" capsule under it; before dragging, a "Drag to capture a region  esc" capsule near the top. */
+.view-selector body { background: #000; cursor: crosshair; }
+.shot { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: fill; opacity: 0; }
+.ready .shot { opacity: 1; }
+.sel-dim { position: fixed; inset: 0; background: rgba(0, 0, 0, .36); pointer-events: none; }
+.selecting .sel-dim { display: none; }
+.sel-box { position: fixed; display: none; pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 4px 1.5px rgba(0, 0, 0, .45), 0 0 0 99999px rgba(0, 0, 0, .36); }
+.selecting .sel-box { display: block; }
+.sel-box .h { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: var(--r-handle);
+  background: var(--accent); box-shadow: 0 0 0 1.25px #fff, 0 .5px 2px 1.25px rgba(0, 0, 0, .35); }
+.sel-box.small .h { display: none; }
+.h.nw { left: 0; top: 0; } .h.n { left: 50%; top: 0; } .h.ne { left: 100%; top: 0; }
+.h.w { left: 0; top: 50%; } .h.e { left: 100%; top: 50%; }
+.h.sw { left: 0; top: 100%; } .h.s { left: 50%; top: 100%; } .h.se { left: 100%; top: 100%; }
+.sel-size, .sel-hint { position: fixed; display: flex; align-items: center; color: #fff; background: var(--osd-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25), inset 0 0 0 .5px rgba(255, 255, 255, .14); font-family: var(--font);
+  white-space: nowrap; pointer-events: none; }
+.sel-size { display: none; height: 22px; padding: 0 9px; border-radius: var(--r-sizepill); font-size: 11.5px;
+  font-weight: 600; font-variant-numeric: tabular-nums; }
+.selecting .sel-size { display: flex; }
+.sel-hint { top: 64px; left: 50%; transform: translateX(-50%); height: 32px; padding: 0 8px 0 16px; gap: 10px;
+  border-radius: var(--r-hint); font-size: 13px; font-weight: 500; }
+.selecting .sel-hint { display: none; }
+.sel-hint kbd { font: inherit; font-size: 11px; font-weight: 600; height: 18px; padding: 0 6px; display: grid;
+  place-items: center; border-radius: var(--r-kbd); background: rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .85); }
+
+/* ------------------------------------------------------------------ setup panel (Setup.swift)
+   a 328-wide panel: the avatar in its ring + "Set up prominence-chan", then one row per thing the OS has to allow (a
+   28px status disc, the name, one short line, its control on the right), separators between, Done. */
+.view-setup body { padding: var(--setup-margin); }
+.setup { width: 328px; padding: 18px 20px 16px; border-radius: var(--r-setup); background: var(--setup-bg);
+  box-shadow: var(--setup-shadow); color: var(--text); display: flex; flex-direction: column; }
+.setup.opening { animation: setup-in .22s var(--ease); }
+@keyframes setup-in { from { opacity: 0; transform: scale(.97); } }
+.s-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.s-face { position: relative; width: 34px; height: 34px; flex: none; }
+.s-face::after { content: ""; position: absolute; inset: 1px; border-radius: 50%; border: 1.5px solid var(--accent); }
+.s-av { position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #1f1f1f; }
+.s-title { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: var(--ls-title, 0); }
+.s-sep { height: 1px; background: var(--separator); flex: none; }
+.s-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; min-height: 56px; }
+.s-disc { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--bot-bubble); color: var(--text-2); }
+.s-disc svg { width: 14px; height: 14px; }
+.s-row.done .s-disc { background: rgba(var(--accent-rgb), var(--accent-soft-a)); color: var(--accent-text); }
+.s-row.done .s-disc.pop { animation: disc .22s var(--ease); }
+@keyframes disc { from { transform: scale(.85); } }
+.s-text { flex: 1; min-width: 0; }
+.s-name { font-size: var(--fs-row); font-weight: var(--fw-row); line-height: 1.3; }
+.s-detail { font-size: var(--fs-detail); color: var(--text-2); line-height: 1.3; margin-top: 1px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.s-ctl { flex: none; display: flex; gap: 6px; align-items: center; }
+.s-ctl:empty { display: none; }
+.s-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.pill { height: var(--btn-h); padding: 0 var(--btn-px); border-radius: var(--r-btn); font-size: var(--fs-btn);
+  font-weight: var(--fw-btn); white-space: nowrap; background: var(--btn-bg); box-shadow: var(--btn-stroke); color: var(--btn-fg);
+  transition: background-color .12s, opacity .12s; }
+.pill:hover { background: var(--btn-hover); }
+.pill:disabled { opacity: .5; }
+.pill.prominent { background: var(--accent); color: var(--on-accent); box-shadow: var(--btn-accent-stroke); }
+.pill.prominent:hover { opacity: .9; }
+.pill.prominent:active { opacity: .8; }
+.switch { position: relative; width: var(--sw-w); height: var(--sw-h); border-radius: 999px; background: var(--sw-off);
+  box-shadow: var(--sw-off-stroke); transition: background-color .2s; flex: none; }
+.switch i { position: absolute; top: 50%; left: var(--sw-pad); width: var(--sw-knob); height: var(--sw-knob); border-radius: 50%;
+  background: var(--sw-knob-off); transform: translateY(-50%); box-shadow: var(--sw-knob-shadow);
+  transition: left .2s var(--ease), background-color .2s, width .12s, height .12s; }
+.switch.on { background: var(--accent); box-shadow: none; }
+.switch.on i { left: calc(100% - var(--sw-knob) - var(--sw-pad)); background: var(--sw-knob-on); }

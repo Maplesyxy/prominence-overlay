@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prominence</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="theme-win11.css">
+<link rel="stylesheet" href="theme-adwaita.css">
+</head>
+<body>
+<!-- Same pieces as the macOS app (../macos): the orb, the chat panel (bubbles, then one input row with the
+     thumbnails, the text, the region chip, the tools chip and send), the region selector and the setup panel.
+     Only the theme differs per OS (theme-win11.css / theme-adwaita.css, icons in app.js). -->
+
+<template id="t-orb">
+  <div class="orb">
+    <div class="orb-halo"></div>
+    <div class="orb-glass">
+      <img class="orb-av" alt="" draggable="false">
+      <div class="orb-ring"></div>
+    </div>
+    <span class="orb-pulse"></span>
+    <span class="orb-dot"></span>
+  </div>
+</template>
+
+<template id="t-panel">
+  <div class="card">
+    <div class="scroll"><div class="bubbles"></div></div>
+    <div class="sep"></div>
+    <div class="inputrow">
+      <div class="attach"></div>
+      <input class="field" type="text" placeholder="Ask prominence-chan" spellcheck="true" autocomplete="off">
+      <button class="chip" data-act="region" data-tip="Region screenshot  Ctrl+Alt+R"><svg><use href="#i-region"/></svg></button>
+      <button class="chip" data-act="tools" data-tip="Tools: screenshot, clipboard, current app (or type /)"><svg><use href="#i-plus"/></svg></button>
+      <button class="send" data-tip="Send (Enter)"><svg><use href="#i-send"/></svg></button>
+    </div>
+  </div>
+</template>
+
+<template id="t-selector">
+  <img class="shot" alt="" draggable="false">
+  <div class="sel-dim"></div>
+  <div class="sel-box">
+    <i class="h nw"></i><i class="h n"></i><i class="h ne"></i><i class="h w"></i>
+    <i class="h e"></i><i class="h sw"></i><i class="h s"></i><i class="h se"></i>
+  </div>
+  <div class="sel-size"></div>
+  <div class="sel-hint"><span>Drag to capture a region</span><kbd>Esc</kbd></div>
+</template>
+
+<template id="t-setup">
+  <div class="setup">
+    <div class="s-head" data-tauri-drag-region>
+      <div class="s-face"><img class="s-av" alt="" draggable="false"></div>
+      <div class="s-title" data-tauri-drag-region>Set up prominence-chan</div>
+    </div>
+    <div class="s-sep"></div>
+    <div class="s-row" data-row="screen">
+      <div class="s-disc"><svg><use href="#i-screenrec"/></svg></div>
+      <div class="s-text"><div class="s-name">Screen Recording</div><div class="s-detail"></div></div>
+      <div class="s-ctl"></div>
+    </div>
+    <div class="s-sep"></div>
+    <div class="s-row" data-row="login">
+      <div class="s-disc"><svg><use href="#i-power"/></svg></div>
+      <div class="s-text"><div class="s-name">Start at login</div><div class="s-detail">opens when you log in</div></div>
+      <div class="s-ctl"><button class="switch" role="switch"><i></i></button></div>
+    </div>
+    <div class="s-sep"></div>
+    <div class="s-row" data-row="keys">
+      <div class="s-disc"><svg><use href="#i-keys"/></svg></div>
+      <div class="s-text"><div class="s-name">Shortcuts</div><div class="s-detail"></div></div>
+      <div class="s-ctl"></div>
+    </div>
+    <div class="s-sep"></div>
+    <div class="s-foot"><button class="pill prominent" data-act="done">Done</button></div>
+  </div>
+</template>
+
+<script src="markdown.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
